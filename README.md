@@ -25,7 +25,13 @@ git clone https://github.com/jaheyns/CfdOF "$env:APPDATA\FreeCAD\v26-3\Mod\CfdOF
 Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 ```
 
-PC によって速いコアの数が違うので、`cfd\setup_heating.py` の `CORES` も見直す。
+PC ごとに違う設定は `cfd\local.toml` に書く。git に入れていないので、PC ごとに次の内容で作る。
+
+```toml
+CORES = 8   # 計算に使うプロセスの数
+```
+
+`CORES` は PC のコア数を目安にし、計算中にほかの作業をするときは減らす。速いコア 8 + 省電力コア 8 の PC では 16 がいちばん速く、12 で約 1 割、8 で約 4 割遅くなり、24 ではかえって遅かった。
 
 ## 使い方
 
@@ -47,6 +53,7 @@ PC によって速いコアの数が違うので、`cfd\setup_heating.py` の `C
 | `model\room_model.py` | 部屋・窓・置くもののクラス |
 | `model\build_room.py` | 部屋の形だけを FreeCAD で作って確かめる |
 | `cfd\setup_heating.py` | 計算の条件（ふだん編集する）と、CfdOF の設定の作成 |
+| `cfd\local.toml` | PC ごとに違う設定（git に入れていない） |
 | `cfd\run_all.ps1` | 設定からメッシュ・計算・画像までをまとめて実行 |
 | `cfd\run_case.ps1`, `cfd\setup_launcher.py`, `cfd\view_results.py` | `run_all.ps1` が使う部品 |
 

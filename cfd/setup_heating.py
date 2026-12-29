@@ -31,6 +31,7 @@ import math
 import os
 import re
 import sys
+import tomllib
 import traceback
 
 import FreeCAD
@@ -70,8 +71,6 @@ WALL_RELAXATION = 0.2    # 面の温度を1回に動かす割合。大きいと�
 #      120      約  3 分   +0.2 ℃      -3 %      1～2.5 ℃ 高く出る
 #      160      約  2 分   +0.2 ℃      -6 %      2～6 ℃ 高く出る
 BASE_CELL = 80.0         # 基本のメッシュ幅 [mm]。置くものは、いちばん薄い所がこの 1/4 以上必要
-CORES = 16               # 計算に使うプロセスの数。この PC（速いコア 8 + 省電力コア 8）では 16 がいちばん速い。計算中に
-#                          ほかの作業をするときは減らすとよい（12 で約 1 割、8 で約 4 割遅くなる）。24 にするとかえって遅い
 MAX_ITERATIONS = 2000    # 反復の回数。計算時間はほぼ回数に比例する。計算は TARGET_TEMP から始まるので、SUPPLY_TEMP が
 #                          合っていないほど多く必要になる。落ち着く温度が 0.6 ℃ 離れていた部屋1の例では、残りのずれが
 #                          1000 回で約 0.3 ℃、1500 回で約 0.15 ℃、2000 回で約 0.05 ℃ だった。
@@ -83,6 +82,13 @@ FAST_MAX_ITERATIONS = 1500
 FAST = os.environ.get("ROOMAIR_FAST") == "1"
 if FAST:
     BASE_CELL, MAX_ITERATIONS = FAST_BASE_CELL, FAST_MAX_ITERATIONS
+
+# ---- PC ごとに違う設定（git に入れない cfd\\local.toml に書く。書き方は README の「PC の準備」） ----
+LOCAL_FILE = os.path.join(HERE, "local.toml")
+if not os.path.exists(LOCAL_FILE):
+    raise FileNotFoundError("cfd\\local.toml がありません。README の「PC の準備」を見て作ってください")
+with open(LOCAL_FILE, encoding="utf-8-sig") as f:   # 先頭に BOM が付いていても読めるようにする
+    CORES = tomllib.loads(f.read())["CORES"]        # 計算に使うプロセスの数
 
 # 出力フォルダの名前。run_all.ps1 で実行したときは、-Name で指定した名前になる
 NAME = os.environ.get("ROOMAIR_CASE") or ROOM.name + "_heating"

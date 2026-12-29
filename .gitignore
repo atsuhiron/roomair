@@ -1,6 +1,9 @@
 # 計算の結果（cfd\<名前>\）。run_all.ps1 でいつでも作り直せて、1回で数百 MB になる
 /cfd/*/
 
+# PC ごとに違う設定（書き方は README の「PC の準備」）
+/cfd/local.toml
+
 # build_room.py が作るモデル
 /model/out/
 
