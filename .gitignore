@@ -1,0 +1,8 @@
+# 計算の結果（cfd\<名前>\）。run_all.ps1 でいつでも作り直せて、1回で数百 MB になる
+/cfd/*/
+
+# build_room.py が作るモデル
+/model/out/
+
+__pycache__/
+*.FCBak
